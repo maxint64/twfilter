@@ -1,6 +1,16 @@
 # 划词隐藏 · TWFilter
 
-用于网页版 Twitter / X 的划词隐藏工具，同时提供 Chrome Manifest V3 扩展和单文件油猴脚本。在推文正文中选中文字，点击悬浮按钮，将其添加为插件隐藏词，隐藏所有包含该文字的推文。无需付费 API、开发者密钥或服务端。
+用于网页版 Twitter / X 的划词隐藏工具
+
+## 构建
+
+
+```bash
+npm ci
+npm run build
+```
+
+构建产物：`dist/`为 Chrome 扩展，`dist/twfilter.user.js` 为油猴脚本。
 
 ## Chrome 扩展安装
 
