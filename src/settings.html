@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>划词隐藏 · TWFilter</title>
+    <link rel="stylesheet" href="settings.css" />
+  </head>
+  <body>
+    <header>
+      <strong>划词隐藏 <small>TWFilter</small></strong
+      ><label><input id="enabled" type="checkbox" disabled />开启</label>
+    </header>
+    <p class="hint">在推文中选中文字，点击浮动按钮添加隐藏词。</p>
+    <section class="preferences">
+      <label
+        ><input
+          id="showPlaceholders"
+          type="checkbox"
+          disabled
+        />显示隐藏占位提示</label
+      >
+      <label
+        ><input
+          id="alsoBlockAndMuteAuthor"
+          type="checkbox"
+          disabled
+        />添加隐藏词时，同时在推特屏蔽并静音作者</label
+      >
+      <div class="trigger-setting">
+        <span>划词触发键</span><output id="triggerValue">直接划词</output>
+      </div>
+      <div class="actions">
+        <button id="recordTrigger" type="button" class="secondary" disabled>
+          设置按键</button
+        ><button id="clearTrigger" type="button" class="secondary" disabled>
+          恢复直接划词
+        </button>
+      </div>
+      <p id="triggerHint" class="hint">
+        默认直接划词。可录制最多 3 个同时按住的键。
+      </p>
+    </section>
+    <section>
+      <p id="counts"></p>
+      <div class="actions">
+        <button id="importMuted" type="button" disabled>导入推特静音列表</button
+        ><button id="exportRules" type="button" class="secondary" disabled>
+          导出隐藏规则
+        </button>
+      </div>
+      <p id="importStatus" role="status" aria-live="polite" class="hint">
+        导入推特静音词和静音用户
+      </p>
+    </section>
+    <details id="rulesEditor">
+      <summary>管理隐藏词和隐藏用户</summary>
+      <label for="hiddenWords">隐藏词 · 每行一条</label
+      ><textarea
+        id="hiddenWords"
+        rows="4"
+        spellcheck="false"
+        disabled
+      ></textarea>
+      <label for="hiddenUsers">隐藏用户 · 每行一个 @用户名</label
+      ><textarea
+        id="hiddenUsers"
+        rows="4"
+        spellcheck="false"
+        disabled
+      ></textarea>
+      <button id="saveRules" type="button" disabled>保存隐藏规则</button>
+      <p class="hint">删除插件规则不会取消推特的 mute 或 block。</p>
+    </details>
+    <p id="status" role="status" aria-live="polite"></p>
+    <button id="reloadExtension" type="button" class="secondary" hidden>
+      重新加载插件
+    </button>
+    <footer>“隐藏”只影响页面显示。</footer>
+    <script src="engine.js"></script>
+    <script src="settings.js"></script>
+  </body>
+</html>

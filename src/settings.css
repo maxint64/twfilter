@@ -1,0 +1,145 @@
+:root {
+  font-family:
+    system-ui,
+    -apple-system,
+    sans-serif;
+  font-size: 13px;
+  color: #263d35;
+  background: #f5f7f5;
+  color-scheme: light;
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  width: 360px;
+  max-width: 100%;
+  margin: 0 auto;
+  padding: 16px;
+}
+header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+header strong {
+  font-size: 19px;
+}
+small {
+  font-size: 10px;
+  color: #6d7e77;
+  font-weight: 400;
+}
+label {
+  display: block;
+  line-height: 1.6;
+  margin: 9px 0;
+  font-size: 12px;
+}
+header label {
+  white-space: nowrap;
+}
+.hint {
+  font-size: 11px;
+  line-height: 1.65;
+  color: #6d7e77;
+  margin: 7px 0;
+}
+section {
+  background: white;
+  border: 1px solid #dfe7e0;
+  border-radius: 10px;
+  padding: 10px 12px;
+  margin: 12px 0;
+}
+.preferences label {
+  display: flex;
+  align-items: flex-start;
+  gap: 5px;
+}
+.preferences input {
+  margin-top: 4px;
+  flex: none;
+}
+input[type="checkbox"] {
+  accent-color: #26725b;
+}
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+button {
+  font: inherit;
+  font-size: 12px;
+  border: 0;
+  border-radius: 7px;
+  background: #26725b;
+  color: #fff;
+  padding: 8px 11px;
+  cursor: pointer;
+}
+button.secondary {
+  color: #375d4b;
+  background: #edf3ef;
+}
+button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+summary {
+  cursor: pointer;
+  color: #4b6558;
+  margin: 10px 0;
+}
+textarea {
+  width: 100%;
+  padding: 8px;
+  resize: vertical;
+  font: 12px system-ui;
+  border: 1px solid #cedbd3;
+  border-radius: 7px;
+  overflow-wrap: anywhere;
+}
+#counts {
+  font-weight: 600;
+  font-size: 12px;
+  margin: 0 0 10px;
+}
+#status {
+  color: #26725b;
+  font-size: 12px;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+footer {
+  font-size: 10px;
+  line-height: 1.7;
+  color: #829188;
+  margin-top: 16px;
+}
+button:focus-visible,
+textarea:focus-visible,
+summary:focus-visible,
+input:focus-visible {
+  outline: 2px solid #26725b;
+  outline-offset: 3px;
+}
+[hidden] {
+  display: none !important;
+}
+
+.trigger-setting {
+  display: flex;
+  justify-content: flex-start;
+  align-items: center;
+  gap: 8px;
+  margin-top: 12px;
+  font-size: 12px;
+}
+#triggerValue {
+  font-weight: 600;
+  color: #26725b;
+  overflow-wrap: anywhere;
+}

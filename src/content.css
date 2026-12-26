@@ -1,0 +1,8 @@
+article[data-twfilter-hidden] {
+  display: none !important;
+}
+.twfilter-placeholder {
+  display: block;
+  clear: both;
+  min-width: 0;
+}

@@ -1,0 +1,32 @@
+{
+  "manifest_version": 3,
+  "name": "划词隐藏 · TWFilter",
+  "version": "0.3.2",
+  "description": "选中推文文字添加本地隐藏词，可选在推特屏蔽并静音作者，支持静音列表导入与隐藏规则导出。",
+  "permissions": ["storage", "scripting"],
+  "background": {
+    "service_worker": "src/background.js"
+  },
+  "action": {
+    "default_popup": "src/settings.html",
+    "default_title": "划词隐藏设置"
+  },
+  "options_page": "src/settings.html",
+  "content_scripts": [
+    {
+      "matches": [
+        "https://x.com/*",
+        "https://twitter.com/*",
+        "https://www.twitter.com/*"
+      ],
+      "js": ["src/engine.js", "src/content.js"],
+      "css": ["src/content.css"],
+      "run_at": "document_idle"
+    }
+  ],
+  "host_permissions": [
+    "https://x.com/*",
+    "https://twitter.com/*",
+    "https://www.twitter.com/*"
+  ]
+}
