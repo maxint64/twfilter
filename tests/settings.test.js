@@ -64,7 +64,7 @@ async function setup(legacy = false) {
           config,
           ...(legacy
             ? {}
-            : { backendVersion: "0.3.2", capabilities: ["selection-hide-v1"] }),
+            : { backendVersion: "0.1.0", capabilities: ["selection-hide-v1"] }),
         };
       },
     },

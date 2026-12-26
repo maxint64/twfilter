@@ -1,5 +1,5 @@
 importScripts("engine.js", "native-reader.js", "account-sync.js");
-const VERSION = "0.3.2";
+const VERSION = "0.1.0";
 let queue = Promise.resolve(),
   importJob;
 const selectionJobs = new Map();

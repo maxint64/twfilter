@@ -46,7 +46,7 @@ async function send(message) {
   if (result.error) throw Error(result.error);
   if (message.type === "get")
     ready =
-      result.backendVersion === "0.3.2" &&
+      result.backendVersion === "0.1.0" &&
       result.capabilities?.includes("selection-hide-v1") === true;
   if (
     ready &&
