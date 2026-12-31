@@ -5,7 +5,7 @@
 ## 下载
 
 
-[v0.1.0](https://github.com/maxint64/twfilter/releases/tag/v0.1.0)
+[v0.1.1](https://github.com/maxint64/twfilter/releases/tag/v0.1.1)
 
 ## Chrome 扩展安装
 

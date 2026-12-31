@@ -173,6 +173,9 @@
       return "";
     }
   }
+  // X serves both the legacy React layout and the newer x-web layout.
+  const postTextSelector =
+    '[data-testid="tweetText"], div[dir="auto"].whitespace-pre-wrap';
   function postIdentity(article) {
     const name = article.querySelector('[data-testid="User-Name"]');
     let author = "";
@@ -180,10 +183,18 @@
       author = profileHandle(link.getAttribute("href"));
       if (author) break;
     }
-    const permalink = article.querySelector("time")?.closest("a[href]");
+    const permalink =
+      article.querySelector("time")?.closest("a[href]") ||
+      [...article.querySelectorAll("a[href]")].find((link) =>
+        /^\/[a-z0-9_]{1,15}\/status\/\d+\/?$/iu.test(link.getAttribute("href")),
+      );
     const match = /\/(?:[^/]+)\/status\/(\d+)(?:\/|$)/u.exec(
       permalink?.getAttribute("href") || "",
     );
+    if (!author && match)
+      author = profileHandle(
+        permalink.getAttribute("href").split("/status/")[0],
+      );
     return { author, tweetId: match?.[1] || "" };
   }
   globalThis.TWFilter = {
@@ -201,5 +212,6 @@
     exportRules,
     profileHandle,
     postIdentity,
+    postTextSelector,
   };
 })();

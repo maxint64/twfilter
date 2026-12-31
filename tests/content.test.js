@@ -56,6 +56,12 @@ async function setup(html, update = {}, authorResult) {
       },
     },
   };
+  let healthCheck;
+  const interval = window.setInterval.bind(window);
+  window.setInterval = (callback, delay) => {
+    healthCheck = callback;
+    return interval(callback, delay);
+  };
   window.eval(content);
   await wait();
   const overlay = roots.find(
@@ -79,7 +85,17 @@ async function setup(html, update = {}, authorResult) {
     onChange({ config: { newValue: config } }, "local");
     await wait();
   }
-  return { dom, window, config, overlay, roots, messages, select, change };
+  return {
+    dom,
+    window,
+    config,
+    overlay,
+    roots,
+    messages,
+    select,
+    change,
+    check: () => healthCheck(),
+  };
 }
 test("划词浮动按钮新增本地词，隐藏所有包含文字的推文；默认显示占位", async () => {
   const f = await setup(
@@ -321,6 +337,107 @@ test("窗口失焦前已按住的字母键不会残留，必须重新按组合�
     );
     await f.select(0, 0, 2);
     assert.equal(f.overlay.querySelector(".toolbar").hidden, false);
+  } finally {
+    f.dom.window.close();
+  }
+});
+
+test("新版 x-web 无 testid 和 time 时支持划词及隐藏，不匹配作者名", async () => {
+  const html =
+    '<article role="none"><a href="/Author">名字关键词</a><a href="/Author/status/123">1h</a><div dir="auto" class="whitespace-pre-wrap letterforms-chirp">这是空投内容</div></article>';
+  const f = await setup(html, { hiddenWords: ["名字关键词"] });
+  try {
+    const article = f.window.document.querySelector("article");
+    assert.equal(article.hasAttribute("data-twfilter-hidden"), false);
+    const text = article.querySelector(".whitespace-pre-wrap");
+    const range = f.window.document.createRange();
+    range.setStart(text.firstChild, 2);
+    range.setEnd(text.firstChild, 4);
+    f.window.getSelection().addRange(range);
+    f.window.document.dispatchEvent(new f.window.Event("selectionchange"));
+    await wait();
+    assert.equal(f.overlay.querySelector(".toolbar").hidden, false);
+    assert.equal(f.window.TWFilter.postIdentity(article).author, "author");
+    assert.equal(f.window.TWFilter.postIdentity(article).tweetId, "123");
+    f.overlay.querySelector(".toolbar button").click();
+    await wait();
+    assert.equal(article.hasAttribute("data-twfilter-hidden"), true);
+    assert.equal(
+      f.messages.find((m) => m.type === "addSelection").word,
+      "空投",
+    );
+  } finally {
+    f.dom.window.close();
+  }
+});
+
+test("页面适配自检：等待加载、未知正文警告、恢复及关闭开关", async () => {
+  const f = await setup("");
+  try {
+    const alert = f.overlay.querySelector('[role="alert"]');
+    let now = 10000;
+    f.window.Date.now = () => now;
+    f.check();
+    now += 5000;
+    f.check();
+    assert.equal(alert.hidden, true, "空时间流不误报");
+    f.window.document.querySelector("main").innerHTML =
+      '<article><a href="/Author">作者</a><p>无法适配的正文</p></article>';
+    f.check();
+    assert.equal(alert.hidden, true, "给异步渲染留出时间");
+    now += 3001;
+    f.check();
+    assert.equal(alert.hidden, false);
+    assert.match(alert.textContent, /页面适配失败/);
+    f.window.document.querySelector("main").innerHTML = tweet(
+      "123",
+      "正常正文",
+    );
+    f.check();
+    assert.equal(alert.hidden, true, "适配恢复后自动移除提示");
+    f.window.document.querySelector("main").innerHTML =
+      "<article><p>新结构</p></article>";
+    f.check();
+    now += 3001;
+    f.check();
+    assert.equal(alert.hidden, false);
+    await f.change({ enabled: false });
+    assert.equal(alert.hidden, true);
+  } finally {
+    f.dom.window.close();
+  }
+});
+
+test("纯媒体推文和加载骨架不误报适配失败", async () => {
+  const f = await setup(
+    '<article><a href="/Author">作者</a><img src="x"></article><article aria-busy="true"></article>',
+  );
+  try {
+    let now = 10000;
+    f.window.Date.now = () => now;
+    f.check();
+    now += 5000;
+    f.check();
+    assert.equal(f.overlay.querySelector('[role="alert"]').hidden, true);
+  } finally {
+    f.dom.window.close();
+  }
+});
+
+test("处理推文异常显示持续错误提示", async () => {
+  const f = await setup(tweet("123", "正常正文"));
+  try {
+    f.window.TWFilter.postIdentity = () => {
+      throw new Error("测试适配异常");
+    };
+    f.window.document.querySelector('[data-testid="tweetText"]').textContent =
+      "变更正文";
+    await wait();
+    const alert = f.overlay.querySelector('[role="alert"]');
+    assert.equal(alert.hidden, false);
+    assert.match(alert.textContent, /处理推文失败.*测试适配异常/);
+    f.check();
+    assert.equal(alert.hidden, false);
   } finally {
     f.dom.window.close();
   }

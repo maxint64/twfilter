@@ -1,5 +1,6 @@
 (() => {
-  const selector = 'article[data-testid="tweet"]';
+  const selector = "article";
+  const textSelector = TWFilter.postTextSelector;
   const states = new WeakMap(),
     owners = new WeakMap(),
     controls = new WeakSet(),
@@ -14,7 +15,9 @@
     captured,
     selectionFrame,
     timer,
-    toastTimer;
+    toastTimer,
+    adaptationFailureSince,
+    runtimeFailure = false;
   const host = document.createElement("div");
   host.className = "twfilter-controls";
   controls.add(host);
@@ -36,7 +39,49 @@
   toast.hidden = true;
   toast.setAttribute("role", "status");
   toast.setAttribute("aria-live", "polite");
-  root.append(toolbar, toast);
+  const diagnostic = document.createElement("div");
+  diagnostic.className = "toast";
+  diagnostic.style.bottom = "80px";
+  diagnostic.setAttribute("role", "alert");
+  diagnostic.hidden = true;
+  root.append(toolbar, toast, diagnostic);
+  function reportFailure(message, persistent = true) {
+    runtimeFailure ||= persistent;
+    diagnostic.textContent = message;
+    diagnostic.hidden = false;
+  }
+  function checkAdaptation() {
+    if (runtimeFailure) return;
+    if (invalidated || !config?.enabled) {
+      adaptationFailureSince = undefined;
+      diagnostic.hidden = true;
+      return;
+    }
+    const articles = [...document.querySelectorAll(selector)];
+    // Media-only posts and loading skeletons do not prove a broken text adapter.
+    const unsupported =
+      articles.length > 0 &&
+      !articles.some((article) => article.querySelector(textSelector)) &&
+      articles.some((article) => {
+        if (article.querySelector("img, video, [aria-busy=true]")) return false;
+        const copy = article.cloneNode(true);
+        copy
+          .querySelectorAll('a, button, time, header, [role="group"]')
+          .forEach((node) => node.remove());
+        return Boolean(copy.textContent.trim());
+      });
+    if (!unsupported) {
+      adaptationFailureSince = undefined;
+      diagnostic.hidden = true;
+    } else {
+      adaptationFailureSince ??= Date.now();
+      if (Date.now() - adaptationFailureSince >= 3000)
+        reportFailure(
+          "TWFilter 页面适配失败：检测到内容，但无法识别推文正文。划词隐藏可能不可用，请更新脚本或插件后刷新页面。",
+          false,
+        );
+    }
+  }
   document.documentElement.append(host);
   function available() {
     try {
@@ -103,9 +148,10 @@
     config = next;
     matcher = TWFilter.createMatcher(config);
     scan();
+    checkAdaptation();
   }
   function textOf(article) {
-    return [...article.querySelectorAll('[data-testid="tweetText"]')]
+    return [...article.querySelectorAll(textSelector)]
       .map((node) => node.textContent)
       .join("\n");
   }
@@ -183,7 +229,13 @@
     }
     for (const article of [...pending].slice(0, 20)) {
       pending.delete(article);
-      process(article);
+      try {
+        process(article);
+      } catch (error) {
+        reportFailure(
+          `TWFilter 处理推文失败：${error.message}。请更新后刷新页面。`,
+        );
+      }
     }
     if (pending.size) {
       scheduled = true;
@@ -233,12 +285,8 @@
     }
     const range = selection.getRangeAt(0),
       word = selection.toString().trim();
-    const first = selectedElement(range.startContainer)?.closest(
-      '[data-testid="tweetText"]',
-    );
-    const last = selectedElement(range.endContainer)?.closest(
-      '[data-testid="tweetText"]',
-    );
+    const first = selectedElement(range.startContainer)?.closest(textSelector);
+    const last = selectedElement(range.endContainer)?.closest(textSelector);
     const article = first?.closest(selector);
     if (
       !word ||
@@ -265,7 +313,7 @@
     const identity = TWFilter.postIdentity(article);
     const quote = first.closest('[data-testid="quoteTweet"], [role="link"]');
     const canIdentify =
-      first === article.querySelector('[data-testid="tweetText"]') &&
+      first === article.querySelector(textSelector) &&
       (!quote || !article.contains(quote));
     captured = {
       word,
@@ -411,9 +459,10 @@
       });
       timer = setInterval(() => {
         if (!available()) invalidate();
+        else checkAdaptation();
       }, 1000);
     } catch (error) {
-      if (!invalidated) showToast(`插件启动失败：${error.message}`);
+      if (!invalidated) reportFailure(`TWFilter 启动失败：${error.message}`);
     }
   }
   window.addEventListener("pagehide", (event) => {

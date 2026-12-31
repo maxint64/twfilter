@@ -73,40 +73,51 @@
         return { error: "无法确认所选推文作者，未执行推特操作" };
       const normalize = (text) =>
         text.normalize("NFKC").toLowerCase().replace(/\s+/gu, " ").trim();
-      const article = [
-        ...pageDocument.querySelectorAll('article[data-testid="tweet"]'),
-      ].find((article) => {
-        const link = article.querySelector("time")?.closest("a[href]");
-        const id = /\/status\/(\d+)(?:\/|$)/u.exec(
-          link?.getAttribute("href") || "",
-        )?.[1];
-        if (id !== tweetId) return false;
-        const name = article.querySelector('[data-testid="User-Name"]');
-        const sameAuthor = [...(name?.querySelectorAll("a[href]") || [])].some(
-          (link) => {
-            try {
-              return (
-                new URL(
-                  link.getAttribute("href"),
-                  location.origin,
-                ).pathname.toLowerCase() === `/${author.toLowerCase()}`
-              );
-            } catch {
-              return false;
-            }
-          },
-        );
-        const text = article.querySelector('[data-testid="tweetText"]');
-        const quote = text?.closest(
-          '[data-testid="quoteTweet"], [role="link"]',
-        );
-        return (
-          sameAuthor &&
-          text &&
-          (!quote || !article.contains(quote)) &&
-          normalize(text.textContent).includes(normalize(word))
-        );
-      });
+      const article = [...pageDocument.querySelectorAll("article")].find(
+        (article) => {
+          const link =
+            article.querySelector("time")?.closest("a[href]") ||
+            [...article.querySelectorAll("a[href]")].find((link) =>
+              /^\/[a-z0-9_]{1,15}\/status\/\d+\/?$/iu.test(
+                link.getAttribute("href"),
+              ),
+            );
+          const id = /\/status\/(\d+)(?:\/|$)/u.exec(
+            link?.getAttribute("href") || "",
+          )?.[1];
+          if (id !== tweetId) return false;
+          const name = article.querySelector('[data-testid="User-Name"]');
+          const authorLinks = name?.querySelectorAll("a[href]") || [];
+          const sameAuthor =
+            (!name &&
+              link?.getAttribute("href").split("/status/")[0].toLowerCase() ===
+                `/${author.toLowerCase()}`) ||
+            [...authorLinks].some((link) => {
+              try {
+                return (
+                  new URL(
+                    link.getAttribute("href"),
+                    location.origin,
+                  ).pathname.toLowerCase() === `/${author.toLowerCase()}`
+                );
+              } catch {
+                return false;
+              }
+            });
+          const text = article.querySelector(
+            '[data-testid="tweetText"], div[dir="auto"].whitespace-pre-wrap',
+          );
+          const quote = text?.closest(
+            '[data-testid="quoteTweet"], [role="link"]',
+          );
+          return (
+            sameAuthor &&
+            text &&
+            (!quote || !article.contains(quote)) &&
+            normalize(text.textContent).includes(normalize(word))
+          );
+        },
+      );
       if (!article)
         return { error: "推文已变化或无法确认作者，未执行推特操作" };
       if (typeof client.post !== "function")

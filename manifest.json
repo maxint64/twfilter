@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "划词隐藏 · TWFilter",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "选中推文文字添加本地隐藏词，可选在推特屏蔽并静音作者，支持静音列表导入与隐藏规则导出。",
   "permissions": [
     "storage",
